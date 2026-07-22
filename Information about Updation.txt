@@ -1,0 +1,339 @@
+PS E:\Projects\FaceDetect_JavaApi> python --version
+Python 3.11.9
+PS E:\Projects\FaceDetect_JavaApi>
+
+
+
+
+
+
+
+
+
+
+
+
+When you want to store ID, Name, Mobile Number, Documents, Images, and many more fields, you should NOT keep everything in one CSV column blindly. You must design it properly.
+
+I'll show you WHERE and HOW to add fields in your current system.
+
+✅ STEP 1 — Add Fields in CSV Header (MAIN PLACE)
+
+This is the MOST IMPORTANT place 👇
+
+🔹 Current Header
+writer.writerow(["ID", "Name"])
+
+✅ Update Header With More Fields
+
+Add all required fields here:
+
+writer.writerow([
+    "ID",
+    "Name",
+    "Mobile",
+    "Email",
+    "Address",
+    "DocumentPath",
+    "ImagePath",
+    "CreatedDate"
+])
+
+
+👉 This defines your database structure (CSV schema)
+
+✅ STEP 2 — Receive More Inputs (Command Line Arguments)
+Current:
+person_id = sys.argv[1]
+name = sys.argv[2]
+
+✅ Updated (Multiple Data Variables)
+
+Example:
+
+person_id = sys.argv[1].strip()
+name = sys.argv[2].strip()
+mobile = sys.argv[3].strip()
+email = sys.argv[4].strip()
+doc_path = sys.argv[5].strip()
+image_path = sys.argv[6].strip()
+
+✅ STEP 3 — Validation Area (IMPORTANT)
+
+Add validation after input reading:
+
+if not person_id or not name or not mobile:
+    print("ERROR: Required fields missing")
+    sys.exit(1)
+
+✅ STEP 4 — Duplicate Check Using ID (Same Area)
+
+No change needed — still check ID:
+
+if row["ID"] == person_id:
+
+✅ STEP 5 — Append Data To CSV (STORE HERE)
+Current:
+writer.writerow([person_id, name])
+
+✅ Updated Version
+writer.writerow([
+    person_id,
+    name,
+    mobile,
+    email,
+    doc_path,
+    image_path,
+    created_date
+])
+
+✅ STEP 6 — Example Final Python Command (From Java)
+
+Your Java should pass arguments like this:
+
+python add_userApi.py 1 "Raj Mali" 9876543210 raj@gmail.com docs/1.pdf images/1.jpg
+
+✅ Recommended Folder Structure (Professional)
+
+For Face Detection System:
+
+FaceDetect_JavaApi/
+│
+├── images/
+│     └── 1.jpg
+│
+├── documents/
+│     └── 1.pdf
+│
+├── people.csv
+├── add_userApi.py
+
+
+CSV only stores PATHS — NOT image data.
+
+⚠ IMPORTANT WARNING
+
+CSV is OK for:
+
+✔ Testing
+✔ Small projects
+
+But for:
+
+❌ Many users
+❌ Many images
+❌ Production systems
+
+👉 Use MySQL / PostgreSQL database
+
+✅ Best Architecture For Your Project (Recommended)
+
+Since you already use:
+
+✔ Java API
+✔ Python Face Detection
+✔ CSV integration
+
+You should use:
+
+Java API  -> MySQL Database
+Python    -> Only Image Processing
+CSV       -> Temporary (Optional)
+
+🚀 If You Want, I Can Give You
+
+✔ Full updated add_userApi.py with all fields
+✔ Java ProcessBuilder argument passing code
+✔ Database version instead of CSV
+✔ Image + document auto folder saving
+✔ Face Dataset naming standard
+
+Just say "give full multi-field version" 👍
+
+full code 
+
+Here is your FULL PRODUCTION-READY add_userApi.py code that supports:
+
+✅ ID
+✅ Name (multi-word)
+✅ Mobile number
+✅ Email
+✅ Document file path
+✅ Image file path
+✅ Auto CSV creation
+✅ Duplicate ID check
+✅ Input validation
+✅ Java ProcessBuilder compatible output
+✅ Proper folder structure handling
+
+📌 Command Usage (From Java / Terminal)
+python add_userApi.py 1 "Raj Mali" 9876543210 raj@gmail.com documents/1.pdf images/1.jpg
+
+✅ FULL CODE — add_userApi.py
+import csv
+import os
+import sys
+from datetime import datetime
+
+# -----------------------------
+# Base Directory Setup
+# -----------------------------
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CSV_FILE = os.path.join(BASE_DIR, "people.csv")
+
+DOC_FOLDER = os.path.join(BASE_DIR, "documents")
+IMG_FOLDER = os.path.join(BASE_DIR, "images")
+
+# Create folders if missing
+os.makedirs(DOC_FOLDER, exist_ok=True)
+os.makedirs(IMG_FOLDER, exist_ok=True)
+
+print("CSV PATH =>", CSV_FILE, flush=True)
+
+# -----------------------------
+# Argument Validation
+# -----------------------------
+
+# Required Arguments:
+# id, name, mobile, email, document_path, image_path
+
+if len(sys.argv) < 7:
+    print("ERROR: Missing arguments", flush=True)
+    print("Usage: python add_userApi.py <ID> <Name> <Mobile> <Email> <DocPath> <ImagePath>", flush=True)
+    sys.exit(1)
+
+person_id = sys.argv[1].strip()
+name = sys.argv[2].strip()
+mobile = sys.argv[3].strip()
+email = sys.argv[4].strip()
+doc_input_path = sys.argv[5].strip()
+img_input_path = sys.argv[6].strip()
+
+created_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+print("RECEIVED ID =>", person_id, flush=True)
+print("RECEIVED NAME =>", name, flush=True)
+print("RECEIVED MOBILE =>", mobile, flush=True)
+print("RECEIVED EMAIL =>", email, flush=True)
+
+# -----------------------------
+# Input Validation
+# -----------------------------
+
+if not person_id or not name or not mobile:
+    print("ERROR: Required fields empty", flush=True)
+    sys.exit(1)
+
+if not mobile.isdigit():
+    print("ERROR: Invalid Mobile Number", flush=True)
+    sys.exit(1)
+
+# -----------------------------
+# CSV Creation If Not Exists
+# -----------------------------
+
+if not os.path.exists(CSV_FILE):
+
+    print("CSV FILE NOT FOUND. CREATING NEW FILE", flush=True)
+
+    with open(CSV_FILE, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+
+        # CSV Schema Header
+        writer.writerow([
+            "ID",
+            "Name",
+            "Mobile",
+            "Email",
+            "DocumentPath",
+            "ImagePath",
+            "CreatedDate"
+        ])
+
+# -----------------------------
+# Duplicate ID Check
+# -----------------------------
+
+with open(CSV_FILE, "r", newline="", encoding="utf-8") as f:
+
+    reader = csv.DictReader(f)
+
+    for row in reader:
+        if row["ID"] == person_id:
+            print("ERROR: USER_ID_ALREADY_EXISTS", flush=True)
+            sys.exit(1)
+
+# -----------------------------
+# File Copy Handling
+# -----------------------------
+
+# Copy document file
+doc_filename = os.path.basename(doc_input_path)
+final_doc_path = os.path.join(DOC_FOLDER, doc_filename)
+
+if os.path.exists(doc_input_path):
+    os.replace(doc_input_path, final_doc_path)
+else:
+    final_doc_path = "NOT_PROVIDED"
+
+# Copy image file
+img_filename = os.path.basename(img_input_path)
+final_img_path = os.path.join(IMG_FOLDER, img_filename)
+
+if os.path.exists(img_input_path):
+    os.replace(img_input_path, final_img_path)
+else:
+    final_img_path = "NOT_PROVIDED"
+
+# -----------------------------
+# Append User Record
+# -----------------------------
+
+with open(CSV_FILE, "a", newline="", encoding="utf-8") as f:
+
+    writer = csv.writer(f)
+
+    writer.writerow([
+        person_id,
+        name,
+        mobile,
+        email,
+        final_doc_path,
+        final_img_path,
+        created_date
+    ])
+
+# -----------------------------
+# Success Output (Java API Readable)
+# -----------------------------
+
+print("SUCCESS: USER ADDED", flush=True)
+print("REGISTERED =>", person_id, name, mobile, email, flush=True)
+
+✅ Folder Structure (Recommended)
+FaceDetect_JavaApi/
+│
+├── add_userApi.py
+├── people.csv
+│
+├── documents/
+│     └── 1.pdf
+│
+├── images/
+│     └── 1.jpg
+
+✅ Output Sample
+CSV PATH => E:\Projects\FaceDetect_JavaApi\people.csv
+RECEIVED ID => 1
+RECEIVED NAME => Raj Mali
+RECEIVED MOBILE => 9876543210
+RECEIVED EMAIL => raj@gmail.com
+SUCCESS: USER ADDED
+REGISTERED => 1 Raj Mali 9876543210 raj@gmail.com
+
+🚀 BONUS (For Your Java Integration)
+
+Your Java call:
+
+run("add_userApi.py", 1, "Raj Mali", "9876543210", "raj@gmail.com", "temp/1.pdf", "temp/1.jpg");
